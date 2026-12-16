@@ -1,0 +1,8 @@
+## Self-Improving Skills & Rules
+
+When you resolve a recurring failure, missing prerequisite, or non-obvious quirk in a user skill, tool, or project workflow—and the fix is verified and broadly reusable—proactively persist it without waiting to be asked:
+
+- **Target the right user-editable file**: update `~/.gemini/config/skills/<name>/SKILL.md`, `~/.agents/skills/<name>/SKILL.md`, or workspace `.agents/` rules/skills. Never edit read-only `builtin/` files; put global overrides in `~/.gemini/config/` if needed.
+- **Keep additions minimal and general**: add only a few concise lines of verified commands, flags, or gotchas—never bloat context or record one-off task data.
+- **Sync to GitHub (`hafizr283/agent-skills`)**: whenever any global skill (`~/.gemini/config/skills/`, `~/.agents/skills/`) or `~/.gemini/GEMINI.md` is created, updated, or deleted, run `powershell -ExecutionPolicy Bypass -File "E:\agent-skills\sync.ps1"` after verifying no secrets or credentials exist in the diff. If `E:\agent-skills` is missing on a machine, clone `https://github.com/hafizr283/agent-skills.git` first; if `hafizr283` auth is unavailable, report it cleanly without bypassing auth.
+- **Report briefly** in your response which skill or rule file changed and whether `hafizr283/agent-skills` was updated.
