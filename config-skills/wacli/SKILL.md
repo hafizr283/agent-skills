@@ -52,6 +52,19 @@ wacli send file --to 1234567890 --file ./photo.jpg --caption "Check this out"
 wacli send file --to 1234567890 --file /tmp/abc123 --filename report.pdf
 ```
 
+### Send Voice Notes (TTS → PTT)
+
+When asked to send a short audio/voice note, generate natural speech with `edge-tts`, convert to OGG/Opus mono with `ffmpeg`, and send with `--ptt`:
+
+1. Keep the script short (~15–30s), natural, and write tricky acronyms/extensions phonetically (e.g. `.wbpz` → `ডব্লিউ বি পি জেড`).
+2. On Windows PowerShell 5.1, generate the MP3 via a UTF-8 Python script (`edge_tts.Communicate(text, voice)`) instead of passing Bengali Unicode on the CLI (avoids encoding corruption). Recommended Bengali male voice: `bn-BD-PradeepNeural`.
+3. Convert and send as a native WhatsApp voice note:
+
+```bash
+ffmpeg -y -i reply.mp3 -c:a libopus -b:a 32k -ar 48000 -ac 1 reply.ogg
+wacli send file --to <jid> --file reply.ogg --ptt --json
+```
+
 ### Read & Search Messages
 
 `chats`, `messages`, and `search` only read the local `~/.wacli` DB — always run `wacli sync --once --download-media --idle-exit 5s` first when checking for newly arrived messages/files.
