@@ -52,6 +52,8 @@ wacli send file --to 1234567890 --file ./photo.jpg --caption "Check this out"
 wacli send file --to 1234567890 --file /tmp/abc123 --filename report.pdf
 ```
 
+**Message style:** Keep WhatsApp replies very short, direct, and casual (1–2 brief sentences matching the user's chat/Banglish tone — skip long explanations, filenames, or formal filler unless requested).
+
 ### Send Voice Notes (TTS → PTT)
 
 When asked to send a short audio/voice note, generate natural speech with `edge-tts`, convert to OGG/Opus mono with `ffmpeg`, and send with `--ptt`:
