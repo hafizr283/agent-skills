@@ -1,0 +1,33 @@
+---
+name: wahab-workflow
+description: Workflow for Abdul Wahab's academic freelance assignments — WhatsApp intake (texts, PDFs, voice notes), evidence-first builds, MS Word COM formatting, referencing rules, delivery, and payment sheet updates in e:\wahab\Wahab_Payment_Sheet.xlsx.
+---
+
+# Wahab Assignment Workflow
+
+## 1. Intake & Workspace
+- Sync WhatsApp with `wacli sync --once --download-media --idle-exit 5s` and find Wahab's chat via `wacli chats list --query "wahab"`.
+- Inspect all messages, PDFs, screenshots, AND voice notes (`.oga`/`.ogg` via `read_file`) to catch hidden brief overrides, referencing styles, student details, and payment rates.
+- Create sequential task folders in `e:\wahab\ass<N>\` with `inputs/`, `evidence/`, `submit/`, and `student_info.txt`.
+
+## 2. Evidence-First Build
+- Analyze real datasets or run actual code/browser checks before drafting; generate verified 200-DPI charts and summary tables in `evidence/`.
+- Build companion `.xlsx` workbooks in `submit/` whenever Excel analysis is part of the task.
+- Include an **Appendix** after References containing the dataset link and real verification screenshot(s) when datasets or live tools are used.
+- Skip StealthWriter or Claude browser automation unless the user explicitly asks for them.
+
+## 3. Word `.docx` Formatting & Word COM Finalization
+- Follow `make_humanize_text.txt` plus user rules: **no university logo** on cover page, **no Executive Summary** unless requested, fill verified student Name/IDs or leave clean blank gaps (never dummy placeholders).
+- Typography & layout: `Times New Roman`, black text, `1.5` line spacing, 14 pt bold `Heading 1`, 12 pt bold flush-left `Heading 2` ending with `:`, 12 pt justified body, bluish MS Word tables, Australian English/context, ~10% word buffer, zero em-dashes (`—`), zero `Word Count:` lines.
+- Add native MS Word TOC field (dotted leaders + real page numbers) and `PAGE` footer hidden on Page 1 (`different_first_page_header_footer = True`).
+- **Always finalize via PowerShell Microsoft Word COM**: set `$word.Visible = $false; $word.DisplayAlerts = 0; $word.AutomationSecurity = 3`, update TOC (`TablesOfContents.Item(1).Update()`) and fields (`Fields.Update()`), save `.docx`, export PDF (`ExportAsFixedFormat(..., 17)`) to scratch/temp, and close/quit with `[ref]0` (`$saveChanges = 0; $doc.Close([ref]$saveChanges); $word.Quit([ref]$saveChanges)`).
+- Visually inspect every exported PDF page via `read_file` and fix any orphan headings/captions, awkward page splits, or missing TOC numbers before delivery.
+
+## 4. Referencing Policy
+- Default to **Harvard** style (`(Author, Year)` in-text + alphabetical References on a new page).
+- **Override immediately** whenever the brief or Wahab specifies another style (e.g., IEEE `[1], [2]` in order of first appearance, APA 7th).
+- Enforce 100% 1-to-1 match between in-text citations and References, authentic specific plain `https://...` URLs (zero tracking params like `utm_source=chatgpt.com`), and never cite the assessment brief in References or Appendix.
+
+## 5. Delivery & Payment Tracking
+- Send final files via `wacli send file` only after user confirmation (space multiple files ~15s apart).
+- After every delivered task, update `e:\wahab\Wahab_Payment_Sheet.xlsx`: add the next SL row above the Total row (preserving styles, borders, and yellow TBD fills), update the Total `=SUM(F3:F<last>)` formula and Confirmed/TBD counts, and verify with `openpyxl`.
