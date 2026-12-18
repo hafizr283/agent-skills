@@ -64,13 +64,13 @@ At the end, provide the updated downloadable .docx and a summary showing:
 - Total words deleted and total words changed
 ```
 
-## Step 4: Local Verification Gate (`verifier.py`)
-1. Run the mandatory verifier before uploading to `academi.cx`:
+## Step 4: Local Verification Gate (`verifier.md`)
+1. Complete **all** checks in `C:\Users\hafiz\.gemini\config\skills\ai-check-replace\verifier.md` (screenshots/media check for personal leaks like `hafiz` or wrong captions, evidence accuracy, `make_humanize_text.txt` formatting, Harvard references, AI-tell/garble scan, and no submission artifacts).
+2. You can also run `verifier.py` as a fast automated pre-check alongside your visual/content inspection:
 ```powershell
 python C:\Users\hafiz\.gemini\config\skills\ai-check-replace\verifier.py "<final.docx>" --orig "<original.docx>"
 ```
-2. Verify all checks pass (`VERIFIER RESULT: PASS`): screenshots/media positions intact, tables non-blank, `make_humanize_text.txt` formatting (Executive Summary before TOC, 1.5 line spacing, Times New Roman 14pt/12pt, no colored body text, flush-left subheadings with `:`, References on new page in Harvard style without brief citations), 0 em-dashes, 0 placeholders, and 0 AI-tell/garble hits.
-3. If `verifier.py` reports `FAIL`, fix the flagged issues in the `.docx` (or via a minimal surgical fix in Claude) and re-run `verifier.py` until it returns `PASS`. Only then proceed to Step 5.
+3. Only after every check in `verifier.md` passes (`submittable`), proceed to Step 5 (`academi.cx`).
 
 ## Step 5: Verify on `academi.cx` (`< 10%` AI Gate)
 1. Open `https://academi.cx` in `agent-browser`, upload the final `.docx`, and wait for the AI detection score.
