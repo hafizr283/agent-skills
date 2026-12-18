@@ -1,25 +1,31 @@
 ---
 name: ai-check-replace
 description: >-
-  Focused post-StealthWriter AI check and replace workflow: hard-replace
-  humanized text in the same Claude chat without rewriting, run a strict
+  Focused post-draft AI check and replace workflow: humanize the .docx or prose
+  via StealthWriter (Level 10, Ghost 5.2 Pro) using agent-browser, hard-replace
+  the humanized text in the same Claude chat without rewriting, run a strict
   structure/formatting audit (1.5 spacing, tables, Harvard references,
-  make_humanize_text.txt), apply surgical minimal-word fixes (delete/replace
-  1-2 words, minimal additions), and verify AI score (<10%) on academi.cx.
+  make_humanize_text.txt) with surgical minimal-word fixes, and verify <10% AI
+  score on academi.cx.
 ---
 
 # AI Check & Replace Workflow
 
-Use this focused skill after StealthWriter generates humanized text, to replace it into the `.docx` via `claude.ai` (`agent-browser`), preserve the humanized flow, fix structure/formatting, and verify on `academi.cx`.
+Use this focused skill on a drafted `.docx` report to remove AI detection via StealthWriter, hard-replace the humanized text into the `.docx` in the **same** `claude.ai` chat, fix structure/formatting without breaking the humanized flow, and verify on `academi.cx`.
 
 ## Rules
 - Work autonomously; do not pause to ask questions unless login/CAPTCHA requires the user.
 - **Never** let Claude "improve" or rewrite the StealthWriter prose during replacement.
-- When fixing flagged lines later, **only** delete words/sentences or replace 1–2 words; add as few new words as possible so the humanized flow stays intact.
+- When fixing flagged lines after replacement, **only** delete words/sentences or replace 1–2 words; add as few new words as possible so the humanized flow stays intact.
 
-## Step 1: Hard Replace in the Same Claude Chat (`agent-browser`)
-1. Attach to the active Chrome session (`--session claude-live`) and open the **same** `claude.ai` chat that holds the original `.docx`.
-2. Paste/upload the StealthWriter humanized blocks with this exact strict prompt:
+## Step 1: Humanize via StealthWriter (`agent-browser`)
+1. Attach to the active Chrome session (`--session claude-live` via `DevToolsActivePort`) and open `https://stealthwriter.ai`.
+2. Provide the draft `.docx` (upload directly if supported, or extract the narrative prose batches `<= 4,000` words—skipping Cover Page, Table of Contents, Code blocks, References, and Appendices; see `E:\insight\academicwritingpro\automation\docx_engine.py`).
+3. Select **Level 10** and **Ghost 5.2 Pro** (or the best available humanizer model), run Humanize, and extract the complete AI-removed output text.
+
+## Step 2: Hard Replace in the Same Claude Chat (`agent-browser`)
+1. Open the **same** `claude.ai` chat that holds the original `.docx`.
+2. Paste/send the StealthWriter humanized output with this exact strict prompt:
 
 ```text
 1. replace the docx with the text in required place. don't correct anything. you just need to replace the text where it was.
@@ -29,8 +35,8 @@ Do NOT rewrite, paraphrase, polish, or "improve" any of the replacement text. Ke
 
 3. Download the replaced `.docx` (e.g. into `after_ai_remove/`).
 
-## Step 2: Structure & Minimal-Fix Prompt in Claude
-Send this second prompt in the **same** Claude chat (or run against the downloaded `.docx` per `C:\Users\hafiz\OneDrive\Desktop\make_humanize_text.txt`):
+## Step 3: Structure & Minimal-Fix Prompt in Claude
+Send this follow-up prompt in the **same** Claude chat (per `C:\Users\hafiz\OneDrive\Desktop\make_humanize_text.txt`):
 
 ```text
 Audit the replaced .docx for overall structure, formatting, and submission readiness WITHOUT rewriting the humanized body prose.
@@ -58,11 +64,11 @@ At the end, provide the updated downloadable .docx and a summary showing:
 - Total words deleted and total words changed
 ```
 
-## Step 3: Local Quick Sanity Check
+## Step 4: Local Quick Sanity Check
 1. Verify the downloaded `.docx` opens cleanly and has no leftover placeholders, em-dashes, or assignment brief in References.
 2. Optionally run `E:\insight\academicwritingpro\automation\docx_engine.py` audit helpers if available in the task folder.
 
-## Step 4: Verify on `academi.cx` (`< 10%` AI Gate)
+## Step 5: Verify on `academi.cx` (`< 10%` AI Gate)
 1. Open `https://academi.cx` in `agent-browser`, upload the final `.docx`, and wait for the AI detection score.
 2. Save the report/screenshot.
 3. Report:
