@@ -123,7 +123,7 @@ wacli doctor
 
 WhatsApp does not publish a fixed rate limit for linked-device accounts; anti-spam heuristics flag rapid bursts, identical repeated messages, and unsolicited messaging.
 
-- **Keep one active session:** Run `wacli sync --follow` when sending multiple messages so `send` commands reuse the active connection instead of reconnecting each time.
+- **Keep one active session:** Run `wacli sync --follow` when sending multiple messages so `send` commands reuse the active connection instead of reconnecting each time. When a background `wacli sync --follow --lock-wait 60s` daemon is already running on Windows, `wacli send` succeeds directly without stopping it (never run `wacli sync --once` against a live `sync --follow` store lock; if a non-`--lock-wait` daemon blocks `send`, capture its `Win32_Process` `CommandLine`, stop it, sync/send with `--post-send-wait 5s`, and relaunch the exact daemon).
 - **Pace automated sends:** Wait **10–30+ seconds** (with random jitter) between messages; avoid invoking `send` within a few seconds repeatedly.
 - **Avoid repetitive blasts:** Do not send identical text repeatedly in a row; combine into a single message when possible.
 - **Message known contacts only:** Avoid cold-messaging unknown numbers or bulk broadcasts to prevent blocks/restrictions.
