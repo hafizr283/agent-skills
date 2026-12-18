@@ -1,0 +1,71 @@
+---
+name: ai-check-replace
+description: >-
+  Focused post-StealthWriter AI check and replace workflow: hard-replace
+  humanized text in the same Claude chat without rewriting, run a strict
+  structure/formatting audit (1.5 spacing, tables, Harvard references,
+  make_humanize_text.txt), apply surgical minimal-word fixes (delete/replace
+  1-2 words, minimal additions), and verify AI score (<10%) on academi.cx.
+---
+
+# AI Check & Replace Workflow
+
+Use this focused skill after StealthWriter generates humanized text, to replace it into the `.docx` via `claude.ai` (`agent-browser`), preserve the humanized flow, fix structure/formatting, and verify on `academi.cx`.
+
+## Rules
+- Work autonomously; do not pause to ask questions unless login/CAPTCHA requires the user.
+- **Never** let Claude "improve" or rewrite the StealthWriter prose during replacement.
+- When fixing flagged lines later, **only** delete words/sentences or replace 1–2 words; add as few new words as possible so the humanized flow stays intact.
+
+## Step 1: Hard Replace in the Same Claude Chat (`agent-browser`)
+1. Attach to the active Chrome session (`--session claude-live`) and open the **same** `claude.ai` chat that holds the original `.docx`.
+2. Paste/upload the StealthWriter humanized blocks with this exact strict prompt:
+
+```text
+1. replace the docx with the text in required place. don't correct anything. you just need to replace the text where it was.
+
+Do NOT rewrite, paraphrase, polish, or "improve" any of the replacement text. Keep every sentence and word from the replacement text intact in its exact section. Provide the updated downloadable .docx file.
+```
+
+3. Download the replaced `.docx` (e.g. into `after_ai_remove/`).
+
+## Step 2: Structure & Minimal-Fix Prompt in Claude
+Send this second prompt in the **same** Claude chat (or run against the downloaded `.docx` per `C:\Users\hafiz\OneDrive\Desktop\make_humanize_text.txt`):
+
+```text
+Audit the replaced .docx for overall structure, formatting, and submission readiness WITHOUT rewriting the humanized body prose.
+
+Check and fix ONLY:
+1. Structure & Formatting:
+   - Cover page with university logo spot/image
+   - Executive Summary BEFORE Table of Contents
+   - Table of Contents updated
+   - 1.5 line spacing throughout
+   - Times New Roman strictly in two sizes: 14 pt bold for main headings; 12 pt bold flush-left with colon `:` (no full stop `.`, no bullets) for subheadings; 12 pt regular justified for body text
+   - Basic bluish MS Word table styling; no colored body text; tables intact and properly aligned
+   - No em-dashes (`—`); replace with commas (`,`) if needed
+   - References start on a new page (`page break`) in verified Harvard style (never cite the assignment brief or include it in References/Appendix)
+   - Remove any submission artifacts: embedded word counts, placeholders, `date_unavailable`, or blank tables
+   - Word count is 200-300 words lower than the brief limit
+
+2. Surgical Line Fixes (STRICT MINIMAL-CHANGE RULE):
+   - If any line has AI-flag phrasing, irrelevant text, or broken transition from replacement, you may ONLY delete a few words/sentence or replace 1-2 words.
+   - Do NOT rewrite paragraphs or add large amounts of new text (add as few words as humanly possible).
+   - Keep the humanized flow untouched.
+
+At the end, provide the updated downloadable .docx and a summary showing:
+- Exact structural/formatting fixes applied
+- Total words deleted and total words changed
+```
+
+## Step 3: Local Quick Sanity Check
+1. Verify the downloaded `.docx` opens cleanly and has no leftover placeholders, em-dashes, or assignment brief in References.
+2. Optionally run `E:\insight\academicwritingpro\automation\docx_engine.py` audit helpers if available in the task folder.
+
+## Step 4: Verify on `academi.cx` (`< 10%` AI Gate)
+1. Open `https://academi.cx` in `agent-browser`, upload the final `.docx`, and wait for the AI detection score.
+2. Save the report/screenshot.
+3. Report:
+   - Final `.docx` path
+   - Words deleted / changed summary
+   - `academi.cx` AI score (`< 10%` = PASS / `STATUS: DONE`; `>= 10%` = `STATUS: PARTIAL` with exact score)
