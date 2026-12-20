@@ -60,14 +60,14 @@ def verify_docx(final_path: Path, orig_path: Path | None = None, word_limit: int
 
     # 1. Media & screenshots
     with zipfile.ZipFile(final_path) as z:
-        fin_media = sorted(n for n in z.namelist() if n.startswith("word/media/"))
+        fin_media = sorted(n for n in z.namelist() if n.startswith("word/media/") and not n.endswith("/"))
     fin_imgs = _image_positions(doc)
     print(f"[INFO] Media files: {len(fin_media)} | Image paragraphs: {len(fin_imgs)}")
 
     if orig_path and orig_path.exists():
         orig = docx.Document(orig_path)
         with zipfile.ZipFile(orig_path) as z:
-            orig_media = sorted(n for n in z.namelist() if n.startswith("word/media/"))
+            orig_media = sorted(n for n in z.namelist() if n.startswith("word/media/") and not n.endswith("/"))
         orig_imgs = _image_positions(orig)
         if len(fin_media) != len(orig_media) or fin_imgs != orig_imgs:
             failures.append(
