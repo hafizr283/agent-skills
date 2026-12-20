@@ -20,7 +20,7 @@ Use this skill when a WhatsApp task arrives from Nazmul Huda or an AcademicWriti
 
 ## Step 0: Intake via `wacli`
 1. Fetch the client's recent messages and download any attachments (brief PDF, `.docx`, `.zip`/`.rar`, voice notes, images) using the `wacli` skill (`wacli messages list --chat <JID> --read-only` and `wacli media download`). Note any client-specific instructions (e.g., referencing style such as **IEEE** vs **Harvard**, deadline, or student details).
-2. Create a clean task folder under `E:\insight\academicwritingpro\<client_or_id>\` with `brief/`, `evidence/`, `drafts/`, `after_ai_remove/`, `academi_cx_reports/`, and `submission_pack/`.
+2. Always route Insight / AcademicWritingPro / Nazmul Huda tasks strictly into a new dedicated folder under `E:\insight\academicwritingpro\<client_or_id>\` (never inside `e:\wahab\`, which is reserved solely for Abdul Wahab tasks), with `brief/`, `evidence/`, `drafts/`, `after_ai_remove/`, `academi_cx_reports/`, and `submission_pack/`.
 
 ## Step 1: Technical Work & Evidence ONLY (Antigravity Local)
 1. Read the assignment brief, rubric, word limit, and requirements carefully.

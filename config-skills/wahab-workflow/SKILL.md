@@ -8,7 +8,7 @@ description: Workflow for Abdul Wahab's academic freelance assignments — Whats
 ## 1. Intake & Workspace
 - Sync WhatsApp with `wacli sync --once --download-media --idle-exit 5s` and find Wahab's chat via `wacli chats list --query "wahab"`.
 - Inspect all messages, PDFs, screenshots, AND voice notes (`.oga`/`.ogg` via `read_file`) to catch hidden brief overrides, referencing styles, student details, and payment rates.
-- Create sequential task folders in `e:\wahab\ass<N>\` with `inputs/`, `evidence/`, `submit/`, and `student_info.txt`.
+- Create sequential task folders in `e:\wahab\ass<N>\` (strictly for Abdul Wahab tasks; Insight / AcademicWritingPro / Nazmul Huda tasks must go into a separate dedicated folder under `E:\insight\academicwritingpro\<client_or_id>\`) with `inputs/`, `evidence/`, `submit/`, and `student_info.txt`.
 
 ## 2. Evidence-First Build
 - Analyze real datasets or run actual code/browser checks before drafting; generate verified 200-DPI charts, summary tables, and plenty of distinct software/evidence screenshots (**5–7+ screenshots** covering boards, detail views, summary charts, and verification — never skimp with just 1–3 screenshots) in `evidence/`.
