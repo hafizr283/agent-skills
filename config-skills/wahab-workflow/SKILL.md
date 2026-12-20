@@ -11,7 +11,7 @@ description: Workflow for Abdul Wahab's academic freelance assignments — Whats
 - Create sequential task folders in `e:\wahab\ass<N>\` with `inputs/`, `evidence/`, `submit/`, and `student_info.txt`.
 
 ## 2. Evidence-First Build
-- Analyze real datasets or run actual code/browser checks before drafting; generate verified 200-DPI charts and summary tables in `evidence/`.
+- Analyze real datasets or run actual code/browser checks before drafting; generate verified 200-DPI charts, summary tables, and plenty of distinct software/evidence screenshots (**5–7+ screenshots** covering boards, detail views, summary charts, and verification — never skimp with just 1–3 screenshots) in `evidence/`.
 - Build companion `.xlsx` workbooks in `submit/` whenever Excel analysis is part of the task.
 - Include an **Appendix** after References containing the dataset link and real verification screenshot(s) when datasets or live tools are used.
 - Skip StealthWriter or Claude browser automation unless the user explicitly asks for them.
@@ -29,5 +29,5 @@ description: Workflow for Abdul Wahab's academic freelance assignments — Whats
 - Enforce 100% 1-to-1 match between in-text citations and References, authentic specific plain `https://...` URLs (zero tracking params like `utm_source=chatgpt.com`), and never cite the assessment brief in References or Appendix.
 
 ## 5. Delivery & Payment Tracking
-- Send final files via `wacli send file` (with `--post-send-wait 5s`) only after user confirmation (space multiple files ~15s apart). Before sending, verify sync: if `wacli sync --follow` is already running, let it handle sync (`wacli send` works alongside `--lock-wait`); otherwise run `wacli sync --once --download-media --idle-exit 5s` first and after sending.
+- Send final files via `wacli send file` (with `--post-send-wait 5s`) only after user confirmation (space multiple files ~15s apart). Send **only** the required submission file(s) with a brief identifying caption — no extra commentary or unnecessary follow-up text. Before sending, verify sync: if `wacli sync --follow` is already running, let it handle sync (`wacli send` works alongside `--lock-wait`); otherwise run `wacli sync --once --download-media --idle-exit 5s` first and after sending.
 - After every delivered task, update `e:\wahab\Wahab_Payment_Sheet.xlsx`: add the next SL row above the Total row (preserving styles, borders, yellow TBD fills, and shifting the Total row `A..E` merged range down instead of leaving it on the new row), update the Total `=SUM(F3:F<last>)` formula and Confirmed/TBD counts, and verify with `openpyxl`.
