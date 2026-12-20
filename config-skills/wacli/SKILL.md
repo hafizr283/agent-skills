@@ -45,6 +45,9 @@ Default store directory: `~/.wacli` (override with `--store DIR`).
 # Send a text message
 wacli send text --to 1234567890 --message "hello"
 
+# Send text to your own linked account ("Message Yourself")
+wacli send text --to <self_jid> --message "update" --allow-self
+
 # Send a file with caption
 wacli send file --to 1234567890 --file ./photo.jpg --caption "Check this out"
 
