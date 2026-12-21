@@ -11,3 +11,7 @@ When you resolve a recurring failure, missing prerequisite, or non-obvious quirk
 
 - **Abdul Wahab tasks**: always create sequential folders in `e:\wahab\ass<N>\` and follow `~/.gemini/config/skills/wahab-workflow/SKILL.md` and `C:\Users\hafiz\OneDrive\Desktop\make_humanize_text.txt` (with `wahab-workflow` overrides taking precedence).
 - **Insight / AcademicWritingPro tasks** (Nazmul Huda, AcademicWritingPro, or Insight freelance work): always create a separate dedicated folder inside `E:\insight\academicwritingpro\<client_or_task_id>\` (never in `e:\wahab\`) and follow `~/.gemini/config/skills/academicwritingpro/SKILL.md`.
+
+## Zayed Form & Job Application Routing
+
+- **Md. Al Zayed (জায়েদ) tasks**: whenever a task involves filling forms or job applications for Zayed, first read `E:\zayed\CONTEXT.md` and use the structured profile data, fast-fill browser workflow, and assets (photo, signature, documents) stored in `E:\zayed\`. Never copy personal PII or credentials into global skills or `GEMINI.md`.
