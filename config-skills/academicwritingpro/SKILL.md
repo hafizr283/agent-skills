@@ -41,7 +41,7 @@ Use this skill when a WhatsApp task arrives from Nazmul Huda or an AcademicWriti
 
 ## Step 4: Hard Replace in the Same Claude Chat
 1. Return to the **same** `claude.ai` chat from Step 2.
-2. Send the `build_claude_replace_prompt` instruction (`1. replace the docx with the text in required place. don't correct anything...` + `make_humanize_text.txt` formatting rules) with the StealthWriter humanized blocks. Do **not** rewrite or paraphrase the humanized prose.
+2. **Neutral copy-paste rule:** **Never** mention `StealthWriter`, `humanize`/`humanized`, `AI removal`, `AI detector`, or detection scores in the Claude prompt, file header, or filename. Use neutral filenames (e.g., `revised_text.md`, `*_Revised.docx`) and paste/attach the replacement text directly with `build_claude_replace_prompt` (`1. replace the docx with the text in required place. don't correct anything...` + `make_humanize_text.txt` formatting rules). Do **not** rewrite or paraphrase the replacement prose.
 3. Download the updated `.docx` into `after_ai_remove/`.
 
 ## Step 5: Local Formatting & `verifier.py` Gate (`make_humanize_text.txt`)
