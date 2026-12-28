@@ -44,18 +44,19 @@ Use this skill when a WhatsApp task arrives from Nazmul Huda or an AcademicWriti
 2. **Neutral copy-paste rule:** **Never** mention `StealthWriter`, `humanize`/`humanized`, `AI removal`, `AI detector`, or detection scores in the Claude prompt, file header, or filename. Use neutral filenames (e.g., `revised_text.md`, `*_Revised.docx`) and paste/attach the replacement text directly with `build_claude_replace_prompt` (`1. replace the docx with the text in required place. don't correct anything...` + `make_humanize_text.txt` formatting rules). Do **not** rewrite or paraphrase the replacement prose.
 3. Download the updated `.docx` into `after_ai_remove/`.
 
-## Step 5: Local Formatting & `verifier.py` Gate (`make_humanize_text.txt`)
+## Step 5: Local Formatting, Word COM Finalization & `verifier.py` Gate (`make_humanize_text.txt`)
 1. Audit formatting (`1.5` line spacing throughout including figure captions, Times New Roman `14 pt` bold / `12 pt` bold flush-left colon subheadings / `12 pt` justified body, basic bluish MS Word tables, 0 em-dashes, no placeholders/word counts, no assignment brief in References/Appendix, word count below brief limit, requested citation style exact 1:1 match). Fix any StealthWriter garbles with minimal 1–2 word surgical edits only.
-2. Run:
+2. **Word COM Finalization (mandatory before `STATUS: DONE`):** Never leave automatable Word steps pending for the user. Run PowerShell MS Word COM (`$word.Visible = $false; $word.DisplayAlerts = 0; $word.AutomationSecurity = 3`) to run `$doc.Repaginate()`, `$doc.TablesOfContents.Item(1).Update()`, `$doc.Fields.Update()`, `$doc.TablesOfContents.Item(1).UpdatePageNumbers()`, save the `.docx`, and export the required **final `.pdf`** (`ExportAsFixedFormat(..., 17, ...)`) into `submission_pack/` whenever the brief requires PDF (or as the submission-ready export). Visually inspect key rendered PDF pages (cover, TOC, equations/tables, figures, References, Appendix).
+3. Run:
    ```powershell
    python C:\Users\hafiz\.gemini\config\skills\ai-check-replace\verifier.py "<final.docx>" --orig "<original.docx>"
    ```
-3. Fix every `[FAIL]` before proceeding to Step 6.
+   *(Note: if Word COM merges adjacent 1-row equation layout tables or inserts 1 blank paragraph after the TOC, verify visually in the exported PDF that all equations, tables, and screenshots are intact.)*
+4. Fix every real `[FAIL]` before proceeding to Step 6.
 
 ## Step 6: `academi.cx` AI Check (`< 10%` Gate)
 1. Open `https://academi.cx` and upload the final `.docx`, saving the report in `academi_cx_reports/`.
-2. **If AI score < 10%:** copy the final `.docx` to `submission_pack/` and mark `STATUS: DONE`.
-3. **If blocked by login/free-tier limit or AI score >= 10%:** do NOT bypass login or loop endlessly; report the exact score/blocker and mark `STATUS: PARTIAL`.
+2. **Strict `STATUS: DONE` Ready-to-Submit Gate:** Copy the final deliverables (`.docx` + required `.pdf`/exports) to `submission_pack/`. You may mark **`STATUS: DONE` ONLY** when every brief requirement is complete and ready to submit (only client-supplied **Student Name / Student ID** may remain blank). If **any** automatable step (TOC Update Field, final PDF export, required formatting/plots) is unfinished, finish it first. If an external dependency cannot be completed due to missing client/university login or credentials (e.g., university **SharePoint** link, `academi.cx` login/free-tier limit, or AI score >= 10%), do NOT fabricate it or leak personal accounts (e.g., owner's personal OneDrive/email) — report the exact blocker honestly and mark **`STATUS: PARTIAL`**.
 
 ## Step 7: Deliver Final Submission Files to Owner (`self_jid`)
 1. Always send the final submission deliverables (`.docx` + any required export such as `.png`, `.pdf`, or Figma share link — **never** raw `.html`, `.css`, or `.py` source files unless requested) directly to the **owner's WhatsApp `self_jid`** (`8801995465031@s.whatsapp.net`) via `wacli send file` (spaced 10–15 s apart) so the owner can inspect and verify the work immediately.
