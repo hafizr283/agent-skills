@@ -5,13 +5,13 @@ description: Inspect and operate visible native Windows app windows in Antigravi
 
 # Computer Use on Windows
 
-Prefer the app's API or CLI when it can achieve the requested result. Use `agent-browser` / Antigravity's browser capability for websites. For native Windows apps, prefer the fast native **`agent-desktop`** CLI first, and fall back to the bundled precompiled [desktop.ps1](scripts/desktop.ps1) only when raw pixel/foreground `SendInput` or `desktop.ps1`-specific compatibility is needed.
+Prefer the app's API or CLI when it can achieve the requested result. Use `agent-browser` / Antigravity's browser capability for websites when pure web automation suffices. For native Windows apps (or browser UI control via `agent-desktop`), use the fast native **`agent-desktop`** CLI first, and fall back to the bundled precompiled [desktop.ps1](scripts/desktop.ps1) only when raw pixel/foreground `SendInput` or `desktop.ps1`-specific compatibility is needed.
 
 ## Fast Path: `agent-desktop` (Primary Engine)
 
-`agent-desktop` (`agent-desktop-win32-x64.exe`, ~40 ms startup) drives Windows UI Automation (UIA) and Windows Graphics Capture directly without PowerShell overhead, runs **headless by default** (can operate on background/covered windows without stealing focus or moving the mouse), and supports multi-step `batch` execution in a single call.
+`agent-desktop` (`E:\Tools\node-v24.18.0-win-x64\node_modules\agent-desktop\bin\agent-desktop-win32-x64.exe`, ~40 ms startup) drives Windows UI Automation (UIA) and Windows Graphics Capture directly without PowerShell overhead, runs **headless by default**, and supports multi-step `batch` execution.
 
-> **Headless rule:** Never pass `--headed` unless the user explicitly asked for a visible, foreground, or physical mouse/keyboard action. Never add `--headed` just to retry a headless refusal.
+> **Foreground / `--headed` rule:** Try headless first when reading or using `set-value`/`click` on UIA controls. Whenever a target window is not in front and an operation requires foreground/keyboard focus (e.g., `press`, `focus` + keystrokes, `exact_window_focus_unconfirmed`, or `POLICY_DENIED` on `focus-window`), bring the window forward yourself with `agent-desktop --headed focus-window --window-id <id>` and proceed with `--headed` (except never bypass UAC, sign-in, password, or terminal/self-window boundaries).
 
 ### 1. Observe (no screenshot needed unless visual verification helps)
 
@@ -26,21 +26,22 @@ agent-desktop snapshot -i --compact --app "<app>"
 
 ### 2. Act & Batch in One Call
 
-Prefer semantic ref actions (`set-value`, `click`, `check`, `uncheck`, `select`, `expand`) over coordinates, and combine known steps + condition waits into one `batch` call to avoid extra round-trips:
+Prefer semantic ref actions (`set-value`, `click`, `check`, `uncheck`, `select`, `expand`) over coordinates:
 
 ```powershell
 agent-desktop set-value '@s8f3k2p9:e4' "text"        # instant EM_REPLACESEL / ValuePattern (headless)
 agent-desktop click '@s8f3k2p9:e12' --wait-for "<role>:<text>"
 ```
 
-In Windows PowerShell 5.1, escape double quotes in JSON for `batch`:
-
-```powershell
-$j = '[{"command":"set-value","args":{"ref_id":"@s8f3k2p9:e4","value":"hello"}},{"command":"click","args":{"ref_id":"@s8f3k2p9:e12"}}]'
-agent-desktop batch ($j -replace '"','\"')
-```
-
-- Use `agent-desktop screenshot --app "<app>" "out.png"` only when visual inspection is actually needed (works headless on uncovered/background windows via Windows Graphics Capture).
+- **Bringing a window forward + typing/pressing keys:**
+  ```powershell
+  agent-desktop --headed focus-window --window-id <w-id>
+  agent-desktop --headed focus '<ref>'
+  agent-desktop --headed press --window-id <w-id> enter
+  ```
+- **Long text in web `contenteditable` (e.g., ChatGPT / Notion / rich editors):** Avoid default echo-paced `type` (it can stop after the first chunk with `echo: contradicted`). Use `set-value`, `clipboard-set --stdin` + `press ctrl+v`, or `type --interval-ms 1`.
+- **PowerShell 5.1 `batch` gotcha:** `batch ($json -replace '"','\"')` works cleanly when JSON strings have no spaces (`focus-window`, `focus`, `click`, `press`, `list-windows`), whereas JSON strings containing spaces can be split by PowerShell 5.1's native argument builder. For text with spaces, run `set-value` / `clipboard-set --stdin` as a direct command (or call `agent-desktop-win32-x64.exe` via `[Diagnostics.Process]`).
+- Use `agent-desktop screenshot --window-id <w-id> "out.png"` only when visual inspection is needed (works headless on uncovered/background windows via Windows Graphics Capture).
 - Use `agent-desktop wait --window "<title>"` or `wait --text "<text>" --app "<app>"` instead of fixed sleeps.
 - If `agent-desktop` returns `INVALID_ARGS` or `STALE_REF`, re-run `snapshot -i --compact` and use the new ref. For full syntax, run `agent-desktop <command> --help` or `agent-desktop skills get platform`.
 

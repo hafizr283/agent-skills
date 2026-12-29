@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
 Observe and control a selected foreground Windows desktop window.
 
