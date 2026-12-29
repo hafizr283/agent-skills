@@ -1,8 +1,12 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Text;
+using System.Text.RegularExpressions;
+using System.Windows;
+using System.Windows.Automation;
 
 public static class AntigravityDesktop {
     private delegate bool EnumCallback(IntPtr hwnd, IntPtr data);
@@ -42,6 +46,51 @@ public static class AntigravityDesktop {
         public uint Type;
         public InputValue Value;
     }
+
+    public sealed class ControlBounds {
+        public int x { get; set; }
+        public int y { get; set; }
+        public int width { get; set; }
+        public int height { get; set; }
+    }
+
+    public sealed class ControlInfo {
+        public string name { get; set; }
+        public string type { get; set; }
+        public bool enabled { get; set; }
+        public bool offscreen { get; set; }
+        public ControlBounds bounds { get; set; }
+    }
+
+    public sealed class InspectResult {
+        public ControlInfo[] controls { get; set; }
+        public ControlInfo focused { get; set; }
+        public string accessibility_error { get; set; }
+    }
+
+    public sealed class WindowBounds {
+        public int x { get; set; }
+        public int y { get; set; }
+        public int width { get; set; }
+        public int height { get; set; }
+    }
+
+    public sealed class WindowTarget {
+        public long hwnd { get; set; }
+        public int pid { get; set; }
+        public string application { get; set; }
+        public string title { get; set; }
+        public bool foreground { get; set; }
+        public WindowBounds bounds { get; set; }
+        public string observation { get; set; }
+    }
+
+    private sealed class QueueItem {
+        public AutomationElement Element;
+        public int Level;
+    }
+
+    private static readonly Regex WhitespaceRegex = new Regex(@"\s+", RegexOptions.Compiled);
 
     [DllImport("user32.dll")] private static extern bool EnumWindows(EnumCallback action, IntPtr data);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
@@ -87,6 +136,139 @@ public static class AntigravityDesktop {
         int pid;
         GetWindowThreadProcessId(hwnd, out pid);
         return pid;
+    }
+
+    public static WindowTarget[] ListTargets(string titleFilter, string[] restrictedApps) {
+        var restricted = new HashSet<string>(restrictedApps ?? new string[0], StringComparer.OrdinalIgnoreCase);
+        var fg = GetForegroundWindow();
+        var results = new List<WindowTarget>();
+        var pidNames = new Dictionary<int, string>();
+        bool hasFilter = !string.IsNullOrEmpty(titleFilter);
+
+        foreach (IntPtr handle in Windows()) {
+            string windowTitle = Title(handle);
+            if (string.IsNullOrEmpty(windowTitle)) continue;
+            if (hasFilter && windowTitle.IndexOf(titleFilter, StringComparison.OrdinalIgnoreCase) < 0) continue;
+
+            int pid = Pid(handle);
+            string appName;
+            if (!pidNames.TryGetValue(pid, out appName)) {
+                try {
+                    appName = Process.GetProcessById(pid).ProcessName;
+                } catch {
+                    continue;
+                }
+                pidNames[pid] = appName;
+            }
+
+            if (restricted.Contains(appName)) continue;
+            if (string.Equals(appName, "explorer", StringComparison.OrdinalIgnoreCase) &&
+                string.Equals(windowTitle, "Run", StringComparison.Ordinal)) continue;
+
+            Rect nativeRect;
+            if (!GetWindowRect(handle, out nativeRect)) continue;
+            int width = nativeRect.Right - nativeRect.Left;
+            int height = nativeRect.Bottom - nativeRect.Top;
+            long hwndVal = handle.ToInt64();
+
+            results.Add(new WindowTarget {
+                hwnd = hwndVal,
+                pid = pid,
+                application = appName,
+                title = windowTitle,
+                foreground = (fg == handle),
+                bounds = new WindowBounds { x = nativeRect.Left, y = nativeRect.Top, width = width, height = height },
+                observation = string.Format("{0}:{1}:{2}:{3}:{4}:{5}", hwndVal, pid, nativeRect.Left, nativeRect.Top, width, height)
+            });
+        }
+        return results.ToArray();
+    }
+
+    private static ControlInfo ReadCachedControl(AutomationElement el, int winX, int winY) {
+        var props = el.Cached;
+        string label;
+        if (props.IsPassword) {
+            label = "[password field]";
+        } else {
+            string raw = props.Name ?? string.Empty;
+            string clean = WhitespaceRegex.Replace(raw, " ").Trim();
+            label = clean.Length > 140 ? clean.Substring(0, 140) : clean;
+        }
+        System.Windows.Rect r = props.BoundingRectangle;
+        ControlBounds controlBounds = null;
+        if (!r.IsEmpty) {
+            controlBounds = new ControlBounds {
+                x = (int)(r.X - winX),
+                y = (int)(r.Y - winY),
+                width = (int)r.Width,
+                height = (int)r.Height
+            };
+        }
+        return new ControlInfo {
+            name = label,
+            type = props.ControlType != null ? props.ControlType.ProgrammaticName : string.Empty,
+            enabled = props.IsEnabled,
+            offscreen = props.IsOffscreen,
+            bounds = controlBounds
+        };
+    }
+
+    public static InspectResult FastInspect(IntPtr hwnd, int winX, int winY, int pid, bool foreground, int depth, int maxControls) {
+        var controls = new List<ControlInfo>(maxControls);
+        ControlInfo focused = null;
+        string uiaError = null;
+
+        try {
+            var cache = new CacheRequest();
+            cache.Add(AutomationElement.NameProperty);
+            cache.Add(AutomationElement.ControlTypeProperty);
+            cache.Add(AutomationElement.IsEnabledProperty);
+            cache.Add(AutomationElement.IsOffscreenProperty);
+            cache.Add(AutomationElement.IsPasswordProperty);
+            cache.Add(AutomationElement.BoundingRectangleProperty);
+            cache.Add(AutomationElement.ProcessIdProperty);
+            cache.TreeScope = TreeScope.Element;
+
+            var root = AutomationElement.FromHandle(hwnd).GetUpdatedCache(cache);
+            var walker = TreeWalker.ControlViewWalker;
+            var queue = new Queue<QueueItem>(maxControls);
+            queue.Enqueue(new QueueItem { Element = root, Level = 0 });
+
+            while (queue.Count > 0 && controls.Count < maxControls) {
+                var item = queue.Dequeue();
+                controls.Add(ReadCachedControl(item.Element, winX, winY));
+                if (item.Level >= depth) continue;
+
+                AutomationElement child = walker.GetFirstChild(item.Element, cache);
+                while (child != null && (queue.Count + controls.Count) < maxControls) {
+                    queue.Enqueue(new QueueItem { Element = child, Level = item.Level + 1 });
+                    child = walker.GetNextSibling(child, cache);
+                }
+            }
+
+            if (foreground) {
+                var focusRaw = AutomationElement.FocusedElement;
+                if (focusRaw != null) {
+                    var focusEl = focusRaw.GetUpdatedCache(cache);
+                    if (focusEl.Cached.ProcessId == pid) {
+                        focused = ReadCachedControl(focusEl, winX, winY);
+                    }
+                }
+            }
+        } catch (Exception ex) {
+            uiaError = ex.Message;
+        }
+
+        return new InspectResult {
+            controls = controls.ToArray(),
+            focused = focused,
+            accessibility_error = uiaError
+        };
+    }
+
+    public static bool IsFocusedElementPassword() {
+        var field = AutomationElement.FocusedElement;
+        return field != null && field.Current.IsPassword;
     }
 
     public static bool Focus(IntPtr hwnd) {
@@ -140,4 +322,3 @@ public static class AntigravityDesktop {
         Send(inputs.ToArray());
     }
 }
-

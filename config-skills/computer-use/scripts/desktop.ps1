@@ -17,6 +17,7 @@ param(
     [Int64]$Hwnd,
     [string]$Title,
     [switch]$Screenshot,
+    [switch]$Jpeg,
     [ValidateRange(1, 6)]
     [int]$Depth = 3,
     [string]$Observation,
@@ -33,7 +34,29 @@ if (-not [Environment]::UserInteractive -or [Diagnostics.Process]::GetCurrentPro
 }
 
 if (-not ('AntigravityDesktop' -as [type])) {
-    Add-Type -Path (Join-Path $PSScriptRoot 'AntigravityDesktop.cs')
+    $csPath = Join-Path $PSScriptRoot 'AntigravityDesktop.cs'
+    $cacheDir = if ($env:LOCALAPPDATA) { Join-Path $env:LOCALAPPDATA 'antigravity-computer-use' } else { Join-Path ([IO.Path]::GetTempPath()) 'antigravity-computer-use' }
+    $dllPath = Join-Path $cacheDir 'AntigravityDesktop.dll'
+    $needsBuild = -not (Test-Path -LiteralPath $dllPath) -or ((Get-Item -LiteralPath $csPath).LastWriteTimeUtc -gt (Get-Item -LiteralPath $dllPath).LastWriteTimeUtc)
+    if ($needsBuild) {
+        $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
+        $wpfDir = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\WPF'
+        if (Test-Path -LiteralPath $csc) {
+            if (-not (Test-Path -LiteralPath $cacheDir)) { [void][IO.Directory]::CreateDirectory($cacheDir) }
+            $r1 = Join-Path $wpfDir 'UIAutomationClient.dll'
+            $r2 = Join-Path $wpfDir 'UIAutomationTypes.dll'
+            $r3 = Join-Path $wpfDir 'WindowsBase.dll'
+            $out = & $csc /nologo /optimize+ /target:library "/out:$dllPath" "/r:$r1" "/r:$r2" "/r:$r3" $csPath 2>&1
+            if ($LASTEXITCODE -ne 0) {
+                throw "Failed to compile AntigravityDesktop.dll: $($out -join "`n")"
+            }
+        } else {
+            Add-Type -Path $csPath -ReferencedAssemblies @('UIAutomationClient', 'UIAutomationTypes', 'WindowsBase')
+        }
+    }
+    if (-not ('AntigravityDesktop' -as [type]) -and (Test-Path -LiteralPath $dllPath)) {
+        [void][Reflection.Assembly]::LoadFrom($dllPath)
+    }
 }
 [AntigravityDesktop]::UsePhysicalPixels()
 
@@ -77,7 +100,7 @@ function Assert-Foreground($State) {
     if (-not $State.foreground) { throw 'Select the requested window, then run inspect.' }
 }
 
-function Save-WindowScreenshot($State) {
+function Save-WindowScreenshot($State, [bool]$UseJpeg) {
     Assert-Foreground $State
     Add-Type -AssemblyName System.Drawing, System.Windows.Forms
     $rect = [Drawing.Rectangle]::new($State.bounds.x, $State.bounds.y, $State.bounds.width, $State.bounds.height)
@@ -89,7 +112,8 @@ function Save-WindowScreenshot($State) {
         $parent = Join-Path ([IO.Path]::GetTempPath()) 'antigravity-computer-use'
     }
     $folder = [IO.Directory]::CreateDirectory($parent)
-    $path = Join-Path $folder.FullName ("window-" + [Guid]::NewGuid().ToString('N') + ".png")
+    $ext = if ($UseJpeg) { 'jpg' } else { 'png' }
+    $path = Join-Path $folder.FullName ("window-" + [Guid]::NewGuid().ToString('N') + "." + $ext)
     $bitmap = [Drawing.Bitmap]::new($rect.Width, $rect.Height)
     $graphics = [Drawing.Graphics]::FromImage($bitmap)
     try {
@@ -97,7 +121,14 @@ function Save-WindowScreenshot($State) {
         $after = Get-Target ([IntPtr]$State.hwnd)
         Assert-Foreground $after
         if ($State.observation -ne $after.observation) { throw 'The window moved during capture. Inspect again.' }
-        $bitmap.Save($path, [Drawing.Imaging.ImageFormat]::Png)
+        if ($UseJpeg) {
+            $codec = [Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object { $_.MimeType -eq 'image/jpeg' } | Select-Object -First 1
+            $ep = New-Object Drawing.Imaging.EncoderParameters(1)
+            $ep.Param[0] = New-Object Drawing.Imaging.EncoderParameter([Drawing.Imaging.Encoder]::Quality, [long]80)
+            $bitmap.Save($path, $codec, $ep)
+        } else {
+            $bitmap.Save($path, [Drawing.Imaging.ImageFormat]::Png)
+        }
     } finally {
         $graphics.Dispose()
         $bitmap.Dispose()
@@ -105,32 +136,9 @@ function Save-WindowScreenshot($State) {
     return $path
 }
 
-function Get-ControlInfo($Element, $State) {
-    $properties = $Element.Current
-    $label = if ($properties.IsPassword) { '[password field]' } else {
-        $clean = ($properties.Name -replace '\s+', ' ').Trim()
-        $clean.Substring(0, [Math]::Min(140, $clean.Length))
-    }
-    $r = $properties.BoundingRectangle
-    $controlBounds = if (-not $r.IsEmpty) {
-        @{ x = [int]($r.X - $State.bounds.x); y = [int]($r.Y - $State.bounds.y)
-           width = [int]$r.Width; height = [int]$r.Height }
-    }
-    [pscustomobject]@{
-        name = $label
-        type = $properties.ControlType.ProgrammaticName
-        enabled = $properties.IsEnabled
-        offscreen = $properties.IsOffscreen
-        bounds = $controlBounds
-    }
-}
-
 if ($Action -eq 'list') {
-    $windows = @(foreach ($window in [AntigravityDesktop]::Windows()) {
-        if ($Title -and [AntigravityDesktop]::Title($window).IndexOf($Title, [StringComparison]::OrdinalIgnoreCase) -lt 0) { continue }
-        try { Get-Target $window } catch { continue }
-    })
-    [pscustomobject]@{ windows = $windows } | ConvertTo-Json -Depth 5
+    $windows = [AntigravityDesktop]::ListTargets($Title, $restrictedApps)
+    [pscustomobject]@{ windows = @($windows) } | ConvertTo-Json -Depth 5
     return
 }
 
@@ -141,7 +149,7 @@ if ([AntigravityDesktop]::IsHungAppWindow($targetHandle)) { throw 'The selected 
 
 if ($Action -eq 'focus') {
     [void][AntigravityDesktop]::Focus($targetHandle)
-    Start-Sleep -Milliseconds 180
+    Start-Sleep -Milliseconds 120
     $state = Get-Target $targetHandle
     Assert-Foreground $state
     $state | ConvertTo-Json -Depth 5
@@ -149,37 +157,12 @@ if ($Action -eq 'focus') {
 }
 
 if ($Action -eq 'inspect') {
-    Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, WindowsBase
-    $visibleControls = [Collections.Generic.List[object]]::new()
-    $focused = $null
-    $uiaError = $null
-    try {
-        $element = [Windows.Automation.AutomationElement]::FromHandle($targetHandle)
-        $walker = [Windows.Automation.TreeWalker]::ControlViewWalker
-        $queue = [Collections.Generic.Queue[object]]::new()
-        $queue.Enqueue(@{ Element = $element; Level = 0 })
-        while ($queue.Count -and $visibleControls.Count -lt 80) {
-            $item = $queue.Dequeue()
-            $visibleControls.Add((Get-ControlInfo $item.Element $state))
-            if ($item.Level -ge $Depth) { continue }
-            $child = $walker.GetFirstChild($item.Element)
-            while ($child -and ($queue.Count + $visibleControls.Count -lt 80)) {
-                $queue.Enqueue(@{ Element = $child; Level = $item.Level + 1 })
-                $child = $walker.GetNextSibling($child)
-            }
-        }
-        $focus = [Windows.Automation.AutomationElement]::FocusedElement
-        if ($state.foreground -and $focus -and $focus.Current.ProcessId -eq $state.pid) {
-            $focused = Get-ControlInfo $focus $state
-        }
-    } catch {
-        $uiaError = $_.Exception.Message
-    }
-    $state | Add-Member -NotePropertyName controls -NotePropertyValue ($visibleControls.ToArray())
-    $state | Add-Member -NotePropertyName focused -NotePropertyValue $focused
-    if ($uiaError) { $state | Add-Member -NotePropertyName accessibility_error -NotePropertyValue $uiaError }
-    if ($Screenshot) { $state | Add-Member -NotePropertyName screenshot -NotePropertyValue (Save-WindowScreenshot $state) }
-    $state | ConvertTo-Json -Depth 7
+    $res = [AntigravityDesktop]::FastInspect($targetHandle, $state.bounds.x, $state.bounds.y, $state.pid, $state.foreground, $Depth, 80)
+    $state | Add-Member -NotePropertyName controls -NotePropertyValue ($res.controls)
+    $state | Add-Member -NotePropertyName focused -NotePropertyValue ($res.focused)
+    if ($res.accessibility_error) { $state | Add-Member -NotePropertyName accessibility_error -NotePropertyValue ($res.accessibility_error) }
+    if ($Screenshot) { $state | Add-Member -NotePropertyName screenshot -NotePropertyValue (Save-WindowScreenshot $state $Jpeg.IsPresent) }
+    $state | ConvertTo-Json -Depth 7 -Compress
     return
 }
 
@@ -194,9 +177,7 @@ if ($Action -eq 'click') {
     }
     [AntigravityDesktop]::Click($targetHandle, $state.bounds.x + $X, $state.bounds.y + $Y)
 } else {
-    Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
-    $field = [Windows.Automation.AutomationElement]::FocusedElement
-    if ($field -and $field.Current.IsPassword) { throw 'Password input requires the user.' }
+    if ([AntigravityDesktop]::IsFocusedElementPassword()) { throw 'Password input requires the user.' }
     if ($Action -eq 'type') {
         if ($TextFile -and $PSBoundParameters.ContainsKey('Text')) { throw 'Choose -Text or -TextFile.' }
         if ($TextFile) { $Text = [IO.File]::ReadAllText((Resolve-Path -LiteralPath $TextFile).Path) }
@@ -220,5 +201,4 @@ if ($Action -eq 'click') {
         [AntigravityDesktop]::Press([uint16]$virtualKey, [uint16]$modifier)
     }
 }
-[pscustomobject]@{ action = $Action; hwnd = $Hwnd; refresh = 'inspect' } | ConvertTo-Json
-
+[pscustomobject]@{ action = $Action; hwnd = $Hwnd; refresh = 'inspect' } | ConvertTo-Json -Compress
