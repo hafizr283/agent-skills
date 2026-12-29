@@ -4,7 +4,7 @@ description: >-
   End-to-end autonomous academic assignment workflow for Nazmul Huda /
   AcademicWritingPro WhatsApp tasks: fetch client messages & attachments via
   wacli, build verified evidence/screenshots locally (evidence only), draft
-  report via Claude (browser/agent-browser), run ai-check-replace (StealthWriter
+  report via Claude using the agent-browser skill (persistent WMI daemon), run ai-check-replace (StealthWriter
   Level 10 / Ghost 5.2 Pro), hard-replace in the same Claude chat, run
   verifier.py & format/audit per make_humanize_text.txt, verify <10% AI score
   on academi.cx, and send final submission deliverables to owner WhatsApp
@@ -30,15 +30,15 @@ Use this skill when a WhatsApp task arrives from Nazmul Huda or an AcademicWriti
 5. Do **not** substitute a locally scripted `.docx` for Step 2 (Claude drafting).
 
 ## Step 2: Mandatory Draft Report via Claude (`claude.ai`)
-1. Connect to live Chrome (`browser` subagent or `agent-browser` `--session claude-live` via `DevToolsActivePort`).
-2. Open a new chat on `https://claude.ai` and send the `build_claude_draft_prompt` structure (from `E:\insight\academicwritingpro\automation\prompts.py`) with the brief summary, `evidence/SUMMARY.md`, student details, client-requested citation style (**IEEE** if requested, otherwise **Harvard**), and `C:\Users\hafiz\OneDrive\Desktop\make_humanize_text.txt` rules (100–200 words below brief limit, Times New Roman 14pt/12pt, 1.5 spacing, colon subheadings, no em-dashes `—`, References on a new page).
+1. Always use the **`agent-browser` skill** (`C:\Users\hafiz\.agents\skills\agent-browser\SKILL.md`) instead of the `browser` subagent (`chrome_devtools` MCP can stall on remote debugging handshakes). Start/attach a persistent WMI daemon (`--session claude-live --cdp $ws --pin-tab --idle-timeout 0`) using `DevToolsActivePort` so live Chrome sessions stay authenticated without repeated popups.
+2. Open a new chat on `https://claude.ai` via `agent-browser` and send the `build_claude_draft_prompt` structure (from `E:\insight\academicwritingpro\automation\prompts.py`) with the brief summary, `evidence/SUMMARY.md`, student details, client-requested citation style (**IEEE** if requested, otherwise **Harvard**), and `C:\Users\hafiz\OneDrive\Desktop\make_humanize_text.txt` rules (100–200 words below brief limit, Times New Roman 14pt/12pt, 1.5 spacing, colon subheadings, no em-dashes `—`, References on a new page).
 3. Download/save the generated draft `.docx` into `drafts/`.
-4. If login/CAPTCHA blocks `claude.ai`, STOP only that browser step, report the exact blocker honestly, and never fabricate completion.
+4. If login/CAPTCHA or Chrome `"Allow remote debugging?"` blocks `agent-browser`, STOP only that browser step, report the exact blocker honestly (never click/bypass permission/security prompts or CAPTCHAs), and never fabricate completion.
 
 ## Step 3: Mandatory `ai-check-replace` — Humanize via StealthWriter
-1. Always load and follow `C:\Users\hafiz\.gemini\config\skills\ai-check-replace\SKILL.md`.
+1. Always load and follow `C:\Users\hafiz\.gemini\config\skills\ai-check-replace\SKILL.md` using `agent-browser` (`--session claude-live`).
 2. Extract narrative prose blocks (keeping Cover, TOC, Code, References, Appendices untouched; see `E:\insight\academicwritingpro\automation\docx_engine.py`).
-3. Open `https://stealthwriter.ai` in Chrome, select **`Level 10`** and **`Ghost 5.2 Pro`** (or best available Ghost model), paste the prose batches, and capture the exact verbatim humanized output + StealthWriter human score.
+3. Open `https://stealthwriter.ai` via `agent-browser`, select **`Level 10`** and **`Ghost 5.2 Pro`** (or best available Ghost model), paste the prose batches, and capture the exact verbatim humanized output + StealthWriter human score.
 
 ## Step 4: Hard Replace in the Same Claude Chat
 1. Return to the **same** `claude.ai` chat from Step 2.
@@ -56,7 +56,7 @@ Use this skill when a WhatsApp task arrives from Nazmul Huda or an AcademicWriti
 4. Fix every real `[FAIL]` before proceeding to Step 6.
 
 ## Step 6: `academi.cx` AI Check (`< 10%` Gate)
-1. Open `https://academi.cx` and upload the final `.docx`, saving the report in `academi_cx_reports/`.
+1. Open `https://academi.cx` via `agent-browser` (`--session claude-live`) and upload the final `.docx`, saving the report in `academi_cx_reports/`.
 2. **Strict `STATUS: DONE` Ready-to-Submit Gate:** Copy the final deliverables (`.docx` + required `.pdf`/exports) to `submission_pack/`. You may mark **`STATUS: DONE` ONLY** when every brief requirement is complete and ready to submit (only client-supplied **Student Name / Student ID** may remain blank). If **any** automatable step (TOC Update Field, final PDF export, required formatting/plots) is unfinished, finish it first. If an external dependency cannot be completed due to missing client/university login or credentials (e.g., university **SharePoint** link, `academi.cx` login/free-tier limit, or AI score >= 10%), do NOT fabricate it or leak personal accounts (e.g., owner's personal OneDrive/email) — report the exact blocker honestly and mark **`STATUS: PARTIAL`**.
 
 ## Step 7: Deliver Final Submission Files to Owner (`self_jid`)
