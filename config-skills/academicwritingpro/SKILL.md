@@ -24,9 +24,10 @@ Use this skill when a WhatsApp task arrives from Nazmul Huda or an AcademicWriti
 
 ## Step 1: Technical Work & Evidence ONLY (Antigravity Local)
 1. Read the assignment brief, rubric, word limit, and requirements carefully.
-2. Execute all required technical work locally (scripts, analysis, simulations, screenshots, mockups, charts, tables, verified real academic references matching the client-requested style or Harvard by default).
-3. Save all artifacts and screenshots in `evidence/` and write `evidence/SUMMARY.md` (see `build_local_evidence_prompt` in `E:\insight\academicwritingpro\automation\prompts.py`).
-4. Do **not** substitute a locally scripted `.docx` for Step 2 (Claude drafting).
+2. **Real Software & Non-Headless GUI Rule:** If any required software (e.g., MS Access, CAD, CFD, Figma, Packet Tracer) is missing on the machine, install it properly before building evidence instead of faking outputs. Always prefer **visible, real GUI workflows** over headless/synthetic mockups — operate the actual software window and capture clean, natural screenshots just as a real user would (never fabricate fake GUI plots via matplotlib/HTML when real software screenshots are expected).
+3. Execute all required technical work locally (databases, scripts, analysis, simulations, real GUI screenshots, charts, tables, verified real academic references matching the client-requested style or Harvard by default).
+4. Save all artifacts and screenshots in `evidence/` and write `evidence/SUMMARY.md` (see `build_local_evidence_prompt` in `E:\insight\academicwritingpro\automation\prompts.py`).
+5. Do **not** substitute a locally scripted `.docx` for Step 2 (Claude drafting).
 
 ## Step 2: Mandatory Draft Report via Claude (`claude.ai`)
 1. Connect to live Chrome (`browser` subagent or `agent-browser` `--session claude-live` via `DevToolsActivePort`).
