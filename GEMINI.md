@@ -10,7 +10,7 @@ When you resolve a recurring failure, missing prerequisite, or non-obvious quirk
 ## Assignment Workspace Routing (Wahab vs Insight / AcademicWritingPro)
 
 - **Abdul Wahab tasks**: always create sequential folders in `e:\wahab\ass<N>\` and follow `~/.gemini/config/skills/wahab-workflow/SKILL.md` and `C:\Users\hafiz\OneDrive\Desktop\make_humanize_text.txt` (with `wahab-workflow` overrides taking precedence).
-- **Insight / AcademicWritingPro tasks** (Nazmul Huda, AcademicWritingPro, or Insight freelance work): always create a separate dedicated folder inside `E:\insight\academicwritingpro\<client_or_task_id>\` (never in `e:\wahab\`) and follow `~/.gemini/config/skills/academicwritingpro/SKILL.md`.
+- **Insight / AcademicWritingPro tasks** (Nazmul Huda, AcademicWritingPro, or Insight freelance work): create `<task_folder>` inside `E:\insight\academicwritingpro\all works\<task_folder>\` (for AcademicWritingPro tasks) or `E:\insight\all works\<task_folder>\` (for Nazmul Huda / Insight projects) with strictly 4 folders: `requirement\`, `evidence\`, `submit\`, and `verifier_checklist\`. Never use `e:\wahab\`. Follow `~/.gemini/config/skills/academicwritingpro/SKILL.md`.
 
 ## Zayed Form & Job Application Routing
 
