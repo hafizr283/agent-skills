@@ -7,7 +7,7 @@ description: Workflow for Abdul Wahab's academic freelance assignments — Whats
 
 ## 1. Intake & Workspace
 - Sync WhatsApp with `wacli sync --once --download-media --idle-exit 5s` and find Wahab's chat via `wacli chats list --query "wahab"`.
-- Inspect all messages, PDFs, screenshots, AND voice notes (`.oga`/`.ogg` via `read_file`) to catch hidden brief overrides, referencing styles, student details, and payment rates.
+- Inspect all messages, PDFs, screenshots, AND voice notes (`.oga`/`.ogg` via `read_file`) to catch hidden brief overrides, referencing styles, student details, and payment rates. Always run one fresh `wacli messages list --chat <jid> --limit 10` check right before generating the final `.docx` in case the client sent a cover sheet, Name/ID, or late override while evidence tasks were running.
 - Create sequential task folders in `e:\wahab\ass<N>\` (strictly for Abdul Wahab tasks; Insight / AcademicWritingPro / Nazmul Huda tasks must go into a separate dedicated folder under `E:\insight\academicwritingpro\<client_or_id>\`) with `inputs/`, `evidence/`, `submit/`, and `student_info.txt`.
 
 ## 2. Evidence-First Build
@@ -18,7 +18,7 @@ description: Workflow for Abdul Wahab's academic freelance assignments — Whats
 - Skip StealthWriter or Claude browser automation unless the user explicitly asks for them.
 
 ## 3. Word `.docx` Formatting & Word COM Finalization
-- Follow `C:\Users\hafiz\OneDrive\Desktop\make_humanize_text.txt` plus user rules: **no university logo** on cover page, **no Executive Summary** unless requested, fill verified student Name/IDs or leave clean blank gaps (never dummy placeholders).
+- Follow `C:\Users\hafiz\OneDrive\Desktop\make_humanize_text.txt` plus user rules: **no university logo** on cover page (unless the client/Wahab explicitly sends an official institution cover sheet PDF/template to replicate, in which case reproduce that cover sheet accurately with the supplied logo/declaration and filled student/unit fields), **no Executive Summary** unless requested, fill verified student Name/IDs or leave clean blank gaps (never dummy placeholders).
 - Typography & layout: `Times New Roman`, black text, `1.5` line spacing, **strictly two font sizes across the entire document** — 14 pt bold for `Heading 1` (and cover title lines), and 12 pt for everything else (including flush-left `Heading 2` ending with `:`, 12 pt justified body, all table cells, table/figure captions, TOC, references, and footers); zero bullet points or list indentation in body prose, bluish MS Word tables, Australian English/context, **~8–10% below** the brief's word limit (staying safely inside the `-10%` floor), zero em-dashes (`—`), zero `Word Count:` lines.
 - Add native MS Word TOC field (dotted leaders + real page numbers) and `PAGE` footer hidden on Page 1 (`different_first_page_header_footer = True`).
 - **Finalize & preview directly via PowerShell Microsoft Word COM (no PDF needed for visual inspection)**: attach via `[Runtime.InteropServices.Marshal]::GetActiveObject("Word.Application")` if Word is already open (or spawn hidden `$word.Visible = $false; $word.DisplayAlerts = 0; $word.AutomationSecurity = 3` and quit only if spawned here). Update TOC/fields, save `.docx`, then call `$doc.Repaginate()` and render every page directly from Word's layout engine (`$doc.ActiveWindow.Panes.Item(1).Pages.Item($i).EnhMetaFileBits`) scaled to `1100` px wide PNG in `scratch/` (~1–2s, avoids `ExportAsFixedFormat` hangs when Word is busy/open). Always wrap Word COM in a 15–20s watchdog and close/quit with `[ref]0`.
