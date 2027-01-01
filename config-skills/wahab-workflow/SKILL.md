@@ -26,6 +26,13 @@ description: Workflow for Abdul Wahab's academic freelance assignments — Whats
 - **Finalize & preview directly via PowerShell Microsoft Word COM (no PDF needed for visual inspection)**: attach via `[Runtime.InteropServices.Marshal]::GetActiveObject("Word.Application")` if Word is already open (or spawn hidden `$word.Visible = $false; $word.DisplayAlerts = 0; $word.AutomationSecurity = 3` and quit only if spawned here). Update TOC/fields, save `.docx`, then call `$doc.Repaginate()` and render every page directly from Word's layout engine (`$doc.ActiveWindow.Panes.Item(1).Pages.Item($i).EnhMetaFileBits`) scaled to `1100` px wide PNG in `scratch/` (~1–2s, avoids `ExportAsFixedFormat` hangs when Word is busy/open). Always wrap Word COM in a 15–20s watchdog and close/quit with `[ref]0`.
 - Visually inspect every rendered page PNG via `read_file` and add `keep_with_next` or spacing tweaks to eliminate orphan headings/captions, awkward page splits, or missing TOC numbers before delivery.
 
+## 3B. Mandatory Verifier Subagent Gate (`wahab-verifier`, Up to 3 Auto-Fix Rounds)
+- **Always** invoke the independent `wahab-verifier` subagent (follow [VERIFIER.md](file:///C:/Users/hafiz/.gemini/config/skills/wahab-workflow/VERIFIER.md)) **after** building and Word-COM-rendering the `.docx`, before delivery or final user report:
+  1. Register `wahab-verifier` via `define_subagent` (`EnableWriteTools=true`) if not yet defined in the conversation, then launch via `invoke_subagent`.
+  2. The verifier runs `python C:\Users\hafiz\.gemini\config\skills\wahab-workflow\scripts\verify_wahab_task.py --task-dir <e:\wahab\assN> --pages-dir <rendered_png_dir> --live-urls --ocr`, visually inspects rendered PNGs and `word/media/*` images via `read_file`, audits brief/rubric requirements and evidence-to-report facts, and writes `e:\wahab\ass<N>\verifier_report.md` with `VERDICT: PASS | FAIL`.
+  3. If `VERDICT: FAIL`, fix every reported defect, re-render via Word COM, and message the same `wahab-verifier` subagent via `send_message` to re-verify (**max 3 rounds total**). If still `FAIL` after Round 3, stop and report exact blockers without sending.
+  4. Proceed to Section 5 Delivery **only after** `e:\wahab\ass<N>\verifier_report.md` passes (`VERDICT: PASS`).
+
 ## 4. Referencing Policy
 - Default to **Harvard** style (`(Author, Year)` in-text + alphabetical References on a new page).
 - **Override immediately** whenever the brief or Wahab specifies another style (e.g., IEEE `[1], [2]` in order of first appearance, APA 7th).
