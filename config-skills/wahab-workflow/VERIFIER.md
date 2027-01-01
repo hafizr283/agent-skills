@@ -26,6 +26,7 @@ If `wahab-verifier` is not yet registered in the current conversation, define it
 ### 3. Media Integrity, Authenticity & Image Diff Check
 - Inspect extracted `word/media/*` against `e:\wahab\ass<N>\evidence\*` via `verify_wahab_task.py` SHA-256 matching and visual inspection.
 - Verify real software/terminal screenshots have **zero synthetic banners/custom headers added inside the image** and match expected aspect ratio/resolution (no unintended distortion or corrupted crops).
+- **Multi-student anti-duplication check (same uni/unit):** If prior `e:\wahab\ass*\` folders exist for the same unit/assignment, verify zero reused screenshot/diagram SHA-256 hashes, noticeably distinct table/diagram styling and prose structure, and equal-or-higher academic depth (fail if visibly cloned or dumbed down).
 
 ### 4. Privacy, Identity & Machine-Leak Scan (Text + OCR + XML)
 - Run `verify_wahab_task.py ... --ocr --live-urls` to scan:
