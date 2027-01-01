@@ -11,7 +11,8 @@ description: Workflow for Abdul Wahab's academic freelance assignments — Whats
 - Create sequential task folders in `e:\wahab\ass<N>\` (strictly for Abdul Wahab tasks; Insight / AcademicWritingPro / Nazmul Huda tasks must go into a separate dedicated folder under `E:\insight\academicwritingpro\<client_or_id>\`) with `inputs/`, `evidence/`, `submit/`, and `student_info.txt`.
 
 ## 2. Evidence-First Build
-- Analyze real datasets or run actual code/browser checks before drafting; generate verified 200-DPI charts, summary tables, and plenty of distinct software/evidence screenshots (**5–7+ screenshots** covering boards, detail views, summary charts, and verification — never skimp with just 1–3 screenshots) in `evidence/`.
+- Analyze real datasets or run actual code/browser checks before drafting; generate verified 200-DPI charts, summary tables, and plenty of distinct software/evidence screenshots (**5–7+ real screenshots** covering boards, detail views, summary charts, and verification — never skimp with just 1–3 screenshots) in `evidence/`.
+- **Real, readable screenshots only:** Every screenshot must be an authentic capture (real browser/app UI or real terminal window) with **no synthetic banners, custom headers, or extra explanatory titles added inside the image** — put titles and context strictly in the Word figure caption. Split tall or dense terminal/log outputs into separate, compact, focused screenshots (~15–25 lines each) so every line remains sharp and clearly legible inside the Word document.
 - Build companion `.xlsx` workbooks in `submit/` whenever Excel analysis is part of the task.
 - Include an **Appendix** after References containing the dataset link and real verification screenshot(s) when datasets or live tools are used.
 - Skip StealthWriter or Claude browser automation unless the user explicitly asks for them.
