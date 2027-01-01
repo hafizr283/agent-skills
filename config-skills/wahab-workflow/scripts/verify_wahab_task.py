@@ -88,6 +88,19 @@ def check_metadata_and_xml(docx_path: Path) -> tuple[list[str], list[str], dict]
             c_txt = z.read("word/comments.xml").decode("utf-8", "ignore")
             if "<w:comment " in c_txt:
                 fails.append("Word comments remain inside document (word/comments.xml)")
+
+    # Verify Microsoft Word COM can actually open the final .docx cleanly (catches corrupted XML/namespaces)
+    ps_cmd = (
+        "$w = New-Object -ComObject Word.Application; $w.Visible = $false; $w.DisplayAlerts = 0; "
+        "$w.AutomationSecurity = 3; try { "
+        f"$d = $w.Documents.Open('{str(docx_path)}', $false, $true); "
+        "Write-Output ('WORD_OPEN_OK=' + $d.ComputeStatistics(2)); $d.Close([ref]0) "
+        "} catch { Write-Output ('WORD_OPEN_ERR=' + $_.Exception.Message) } finally { $w.Quit([ref]0) }"
+    )
+    res = subprocess.run(["powershell", "-NoProfile", "-Command", ps_cmd], capture_output=True, text=True, timeout=30)
+    out = (res.stdout + res.stderr).strip()
+    if "WORD_OPEN_OK=" not in out:
+        fails.append(f"Microsoft Word failed to open deliverable .docx cleanly: {out}")
     return fails, warns, meta
 
 

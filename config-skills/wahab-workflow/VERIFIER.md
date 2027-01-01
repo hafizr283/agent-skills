@@ -28,8 +28,8 @@ If `wahab-verifier` is not yet registered in the current conversation, define it
 - Verify real software/terminal screenshots have **zero synthetic banners/custom headers added inside the image** and match expected aspect ratio/resolution (no unintended distortion or corrupted crops).
 - **Multi-student anti-duplication check (same uni/unit):** If prior `e:\wahab\ass*\` folders exist for the same unit/assignment, verify zero reused screenshot/diagram SHA-256 hashes, noticeably distinct table/diagram styling and prose structure, and equal-or-higher academic depth (fail if visibly cloned or dumbed down).
 
-### 4. Privacy, Identity & Machine-Leak Scan (Text + OCR + XML)
-- Run `verify_wahab_task.py ... --ocr --live-urls` to scan:
+### 4. Privacy, Word-Open Integrity & Machine-Leak Scan (Text + OCR + XML)
+- Run `verify_wahab_task.py ... --ocr --live-urls` (which also opens the final `.docx` in Microsoft Word COM to guarantee zero file corruption or undeclared XML namespace errors after metadata edits) to scan:
   - `.docx` XML metadata (`docProps/core.xml`, `app.xml`, `comments.xml`) for `hafiz`, `hafizr283`, `wahab`, local usernames, or tracked changes.
   - Body text, tables, and image OCR (`win_ocr.ps1`) for any accidental leak of owner names (`hafiz`), `C:\Users\hafiz\`, personal Chrome tabs/bookmarks, `WhatsApp`, `ChatGPT`, `Claude`, `StealthWriter`, or `Antigravity`.
 
