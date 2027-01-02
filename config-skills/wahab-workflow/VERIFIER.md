@@ -16,7 +16,7 @@ If `wahab-verifier` is not yet registered in the current conversation, define it
 
 ### 1. Requirements & Rubric Alignment
 - Read all inputs in `e:\wahab\ass<N>\inputs\*` and `e:\wahab\ass<N>\student_info.txt` (including WhatsApp voice-note summaries / brief overrides).
-- Build a strict **Requirement-to-Section Traceability Matrix** confirming every task section, deliverable, diagram, citation style (Harvard vs IEEE/APA), and word count target is satisfied.
+- Build a strict **Requirement-to-Section Traceability Matrix** confirming every task section, individual hands-on exercise, prescribed GUI tool screenshot, attribute/timestamp subfield, diagram, citation style (Harvard vs IEEE/APA), and **pure prose word count** (excluding headings, tables, captions, and references) meets the rubric (fail if one sample image/dataset is reused across distinct exercises).
 
 ### 2. Visual Page, Layout & Diagram Clarity Inspection (`read_file` on PNGs)
 - Open rendered Word page PNGs (`page_*.png`) directly via `read_file`.
@@ -31,10 +31,11 @@ If `wahab-verifier` is not yet registered in the current conversation, define it
 ### 4. Privacy, Word-Open Integrity & Machine-Leak Scan (Text + OCR + XML)
 - Run `verify_wahab_task.py ... --ocr --live-urls` (which also opens the final `.docx` in Microsoft Word COM to guarantee zero file corruption or undeclared XML namespace errors after metadata edits) to scan:
   - `.docx` XML metadata (`docProps/core.xml`, `app.xml`, `comments.xml`) for `hafiz`, `hafizr283`, `wahab`, local usernames, or tracked changes.
-  - Body text, tables, and image OCR (`win_ocr.ps1`) for any accidental leak of owner names (`hafiz`), `C:\Users\hafiz\`, personal Chrome tabs/bookmarks, `WhatsApp`, `ChatGPT`, `Claude`, `StealthWriter`, or `Antigravity`.
+  - Body text, tables, and image OCR (`win_ocr.ps1`) for any accidental leak of owner names (`hafiz`), `C:\Users\hafiz\` (including app sidebars/temp paths like WinHex `Path for temp. files`), personal Chrome tabs/bookmarks, `WhatsApp`, `ChatGPT`, `Claude`, `StealthWriter`, or `Antigravity` (note: exempt verified client-supplied institutional cover sheets such as `Individual Cover Page*.pdf` from body typography/declaration-text false positives).
 
-### 5. Evidence-to-Report Fact Consistency
+### 5. Evidence-to-Report Fact & Tool-State Consistency
 - Cross-check concrete facts in the `.docx` (student names/IDs, group codes, supervisor names, IPs, hashes, timestamps, table metrics, file names, entity keys) against `inputs/` and `evidence/` files so zero mismatched or hallucinated values remain.
+- Confirm screenshot **UI-state parity** (e.g., if prose claims `Read-only mode`, active cursor at an offset, or decoded FILETIME, verify the sidebar, cursor, and clean unclipped floating dialog pixels actually match).
 
 ### 6. Formatting, Referencing & AI-Tell Gate
 - Verify `Times New Roman`, strictly `12 pt` / `14 pt`, black text, `1.5` line spacing, flush-left colon `Heading 2:`, `0` body bullets, `0` em-dashes (`—`), `0` `Word Count:` strings, updated TOC page numbers, `0` placeholder tokens (`TBD`, `TODO`, `[Insert...]`), `0` brief citations in References/Appendix, and `100%` 1-to-1 citation parity + live URL reachability (`--live-urls`).
